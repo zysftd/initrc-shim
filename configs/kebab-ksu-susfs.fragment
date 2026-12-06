@@ -3,19 +3,21 @@
 # Apply on top of the config pulled from the target ROM:
 #   ./build.sh --config rom.config --fragment configs/kebab-ksu-susfs.fragment
 #
-# SUS_PATH, OPEN_REDIRECT, SUS_KSTAT and SUS_OVERLAYFS are deliberately
-# off: with any of them enabled, image loading in Spotify and Nagram
-# breaks (text still loads, artwork/avatars do not). Bisected by building
-# the same tree with subsets of these options; the four above are the only
-# ones that change what a file lookup, directory listing or stat returns.
-# Everything else - mount hiding, uname/cmdline spoofing, map hiding and
-# symbol hiding - is on.
+# OPEN_REDIRECT, SUS_KSTAT and SUS_OVERLAYFS are deliberately off: with
+# any of them enabled, image loading in Spotify and Nagram breaks (text
+# still loads, artwork and avatars do not). They were isolated by building
+# the same tree with different subsets. SUS_PATH is safe and stays on, so
+# path hiding works.
+#
+# Everything else - path hiding, mount hiding, uname/cmdline spoofing, map
+# hiding and symbol hiding - is on.
 
 CONFIG_KSU=y
 CONFIG_KSU_MANUAL_HOOK=y
 
 CONFIG_KSU_SUSFS=y
 CONFIG_KSU_SUSFS_HAS_MAGIC_MOUNT=y
+CONFIG_KSU_SUSFS_SUS_PATH=y
 CONFIG_KSU_SUSFS_SUS_MOUNT=y
 CONFIG_KSU_SUSFS_SPOOF_UNAME=y
 CONFIG_KSU_SUSFS_SPOOF_CMDLINE_OR_BOOTCONFIG=y
@@ -23,7 +25,6 @@ CONFIG_KSU_SUSFS_SUS_MAP=y
 CONFIG_KSU_SUSFS_HIDE_KSU_SUSFS_SYMBOLS=y
 CONFIG_KSU_SUSFS_ENABLE_LOG=y
 
-# CONFIG_KSU_SUSFS_SUS_PATH is not set
 # CONFIG_KSU_SUSFS_OPEN_REDIRECT is not set
 # CONFIG_KSU_SUSFS_SUS_KSTAT is not set
 # CONFIG_KSU_SUSFS_SUS_OVERLAYFS is not set
