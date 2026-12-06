@@ -67,7 +67,12 @@ if [ -n "$CONFIG_FILE" ] && [ -n "$DEFCONFIG" ]; then
 	exit 1
 fi
 
-MAKE=(make -C "$KERNEL" O="$OUT" ARCH=arm64)
+# CC/LD must be set here too: Kconfig gates LTO_CLANG (and therefore CFI and
+# SHADOW_CALL_STACK) on "CC_IS_CLANG && LD_IS_LLD", evaluated during config.
+# Running olddefconfig without them silently drops LTO, and the resulting
+# kernel is not what the ROM ships.
+MAKE=(make -C "$KERNEL" O="$OUT" ARCH=arm64 \
+	CC=clang LD=ld.lld LLVM_IAS=1)
 
 # --- configuration ----------------------------------------------------------
 # A fresh tree has no .config and Kbuild stops with "Configuration file
