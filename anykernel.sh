@@ -47,7 +47,7 @@ ui_print " " \
   "======================================" \
   "" \
   "  Device    : OnePlus 8T (kebab)" \
-  "  ROM       : crDroid 13.1 / Android 17" \
+  "  ROM       : crDroid 13.2 / 2026-12-23" \
   "  Kernel    : 4.19.325-cip136-st20" \
   "  Root      : KernelSU-Next 3.4.2 (in-kernel)" \
   "  Hiding    : SUSFS 2.2.0" \
@@ -56,17 +56,6 @@ ui_print " " \
   "  author    : zysftd" \
   "  assisted  : DeepSeek" \
   "======================================";
-
-ui_print " " "Checking kernel base...";
-
-# The kernel must expose the same vermagic as the ROM's own kernel, or the
-# modules under /vendor refuse to load.
-ui_print " " "Note on versions:" \
-  "  This image targets the kernel shipped in" \
-  "  crDroid 17.0-20261126 (cip136-st20)." \
-  "  If your ROM is older (cip135-st19), the" \
-  "  Wi-Fi/camera/sensor modules will not load." \
-  "  Flash the matching crDroid build instead.";
 
 ui_print " " "Extracting boot image...";
 dump_boot;

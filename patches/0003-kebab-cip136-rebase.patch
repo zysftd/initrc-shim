@@ -1273,10 +1273,10 @@ index 000000000000..72fda848f641
 +ksu_uapi.h
 diff --git a/KernelSU-Next/kernel/Kbuild b/KernelSU-Next/kernel/Kbuild
 new file mode 100644
-index 000000000000..19c66598615e
+index 000000000000..906ac7162aa7
 --- /dev/null
 +++ b/KernelSU-Next/kernel/Kbuild
-@@ -0,0 +1,338 @@
+@@ -0,0 +1,335 @@
 +kernelsu-objs := core/init.o
 +
 +kernelsu-objs += compat/kernel_compat.o
@@ -1500,11 +1500,8 @@ index 000000000000..19c66598615e
 +$(info -- KSU_NEXT: adding 'int path_umount(struct path *path, int flags);' to $(srctree)/fs/internal.h)
 +endif
 +
-+ifneq ($(shell grep -q "atomic_t filter_count;" $(srctree)/include/linux/seccomp.h; echo $$?),0)
-+$(info -- KSU_NEXT: patching struct seccomp for filter_count)
-+$(shell sed -i '/int mode;/a\	atomic_t filter_count;' $(srctree)/include/linux/seccomp.h)
-+$(shell sed -i '/#include <linux\/thread_info.h>/a\#include <linux/atomic.h>' $(srctree)/include/linux/seccomp.h)
-+endif
++# Keep the stock 4.19 struct seccomp layout: this tree uses
++# put_seccomp_filter() rather than the newer filter_count API.
 +
 +# security/selinux backports
 +ifneq ($(shell grep -q "selinux_inode(inode)" $(srctree)/security/selinux/hooks.c; echo $$?),0)
@@ -21181,26 +21178,6 @@ index 000000000000..4f3483f23246
 +
 +/* No module exit is needed becuase it should never be a loadable kernel module */
 +//void __init susfs_exit(void)
-diff --git a/include/linux/seccomp.h b/include/linux/seccomp.h
-index e5320f6c8654..e77f7b4f39ca 100644
---- a/include/linux/seccomp.h
-+++ b/include/linux/seccomp.h
-@@ -11,6 +11,7 @@
- #ifdef CONFIG_SECCOMP
- 
- #include <linux/thread_info.h>
-+#include <linux/atomic.h>
- #include <asm/seccomp.h>
- 
- struct seccomp_filter;
-@@ -27,6 +28,7 @@ struct seccomp_filter;
-  */
- struct seccomp {
- 	int mode;
-+	atomic_t filter_count;
- 	struct seccomp_filter *filter;
- };
- 
 diff --git a/include/linux/susfs.h b/include/linux/susfs.h
 new file mode 100644
 index 000000000000..92377fe7c46b

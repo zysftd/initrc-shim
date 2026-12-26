@@ -13,8 +13,9 @@ Working around a silent failure that breaks module loading (and therefore
 Zygisk, LSPosed, …) on kernels where init no longer reads `init.rc` the way
 KernelSU expects.
 
-Tested on: **OnePlus 8T (kebab), crDroid 13.1 / Android 17, Linux 4.19.325,
-KernelSU-Next 3.4.2 (legacy, in-kernel), Zygisk Next 1.5.3**.
+Latest device test: **OnePlus 8T (kebab), crDroid 13.2 / Android 17
+(2026-12-23), Linux 4.19.325-cip136-st20, KernelSU-Next 3.4.2**.
+See [v1.3.1](RELEASE-v1.3.1.md) for the module ABI fix and ZIP checksum.
 
 ## The problem
 
@@ -102,6 +103,7 @@ patches/
   0000-kernel-build-and-kebab-fixes.patch   build fixes for this 4.19 tree
   0001-ksu-init-rc-blob.patch               the init.rc shim (KernelSU side)
   0002-ksu-patch-memory-4.19.patch          drop a stale pre-5.8 compat macro
+  0003-kebab-cip136-rebase.patch            standalone patch for crDroid 13.2
 ```
 
 ## Host requirements
@@ -112,7 +114,26 @@ patches/
 - `bc` (Arch packages it separately; `build.sh` also accepts a copy in
   `~/.local/bin`), `zip`, `python3`, `adb`
 
-## Tested baseline
+## Building for crDroid 13.2 (2026-12-23)
+
+Start from the official crDroid tree in a fresh `kernel/` directory. Patch
+`0003` includes KernelSU-Next and the shim. Apply it alone. Use the stock
+kernel configuration from this ROM as `rom/stock.config`.
+
+```bash
+git clone -b 17.0 https://github.com/crdroidandroid/android_kernel_oneplus_sm8250.git kernel
+git -C kernel checkout --detach 078365e5318de0a30a41f9707070b610bcd20f13
+git -C kernel apply ../patches/0003-kebab-cip136-rebase.patch
+echo -g078365e5318d > kernel/.scmversion
+./build.sh --config rom/stock.config --fragment configs/kebab-ksu-susfs.fragment
+```
+
+Check `out/include/config/kernel.release` against
+`4.19.325-cip136-st20-perf-g078365e5318d`. Also compare the symbol versions
+from the ROM's `vendor/lib/modules/gspca_main.ko` with `out/Module.symvers`.
+The tested build matched all 74 symbols.
+
+## Original Singularity baseline (crDroid 13.1)
 
 | component | revision |
 |---|---|
@@ -121,7 +142,7 @@ patches/
 | ROM | crDroid 13.1 (Android 17), firmware 14.1.0.603 |
 | toolchain | clang 23.1.5, LLD, `aarch64-linux-gnu` binutils |
 
-## Building
+### Building the original Singularity version
 
 ```bash
 git clone -b event-horizon https://github.com/The-Anomalist/Singularity.git kernel
@@ -199,8 +220,7 @@ The zip lands in `dist/<date>-kebab-ksu-rcblob.zip`.
 
 ## Porting to a new ROM release
 
-The hook is ROM-agnostic; the kernel binary is not. When crDroid publishes
-a new build (e.g. 13.2):
+Check each new crDroid build against its stock kernel and `init.rc`:
 
 1. **Base tree** — check out the kernel tree matching that release. If
    Singularity has moved, re-checkout `event-horizon` and resolve conflicts
