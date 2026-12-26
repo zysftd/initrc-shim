@@ -21559,6 +21559,16 @@ index 000000000000..0e8e5babda7a
 +		unlikely(test_bit(AS_FLAGS_OPEN_REDIRECT, &inode->i_mapping->flags)) && \
 +		susfs_is_current_proc_umounted_app()
 +#endif // #ifndef KSU_SUSFS_DEF_H
+diff --git a/kernel/gen_kheaders.sh b/kernel/gen_kheaders.sh
+index 9ff449888d9c..fb3c14dc2256 100755
+--- a/kernel/gen_kheaders.sh
++++ b/kernel/gen_kheaders.sh
+@@ -73,3 +73,4 @@ find $cpio_dir -type f -print0 |
+
+-tar -Jcf $tarfile -C $cpio_dir/ . > /dev/null
++# The archive is readable via /sys/kernel/kheaders.tar.xz on the device.
++tar --numeric-owner --owner=0 --group=0 -Jcf "$tarfile" -C "$cpio_dir" . > /dev/null
+
 diff --git a/kernel/kallsyms.c b/kernel/kallsyms.c
 index dfbdb3f344d0..2c9f9bd018d4 100644
 --- a/kernel/kallsyms.c

@@ -166,6 +166,6 @@ if [ -n "$AK3_DIR" ]; then
 	rm -rf "$STAGE/.git"
 	ZIP="$ROOT/dist/$(date +%Y%m%d)-kebab-ksu-rcblob.zip"
 	mkdir -p "$ROOT/dist"
-	(cd "$STAGE" && zip -r9 "$ZIP" . -x '*.git*' >/dev/null)
+	(cd "$STAGE" && zip -Xr9 "$ZIP" . -x '*.git*' >/dev/null)
 	echo "flashable: $ZIP"
 fi
